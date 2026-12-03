@@ -1,0 +1,139 @@
+{
+    "name": "pl_bronze",
+    "objectId": "89e16c50-cfa4-4e94-ac3d-bb409aacf1ed",
+    "properties": {
+        "activities": [
+            {
+                "name": "Get files to load",
+                "description": "Reads control.files_to_load table",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "LakehouseTableSource"
+                    },
+                    "firstRowOnly": false,
+                    "datasetSettings": {
+                        "annotations": [],
+                        "linkedService": {
+                            "name": "lh_bronze",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "46955a5f-5d40-46f0-8130-19d3a66969c0",
+                                    "artifactId": "ecea131b-3b8e-4c24-8b28-ac0374da643f",
+                                    "rootFolder": "Tables"
+                                }
+                            }
+                        },
+                        "type": "LakehouseTable",
+                        "schema": [],
+                        "typeProperties": {
+                            "schema": "control",
+                            "table": "files_to_load"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Filter active files",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "Get files to load",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Get files to load').output.value",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@item().is_active\n",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "For each file",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Filter active files",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Filter active files').output.value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Load file notebook",
+                            "type": "TridentNotebook",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "f728893f-0bd6-44db-a69b-1e86a9390d7d",
+                                "workspaceId": "46955a5f-5d40-46f0-8130-19d3a66969c0",
+                                "parameters": {
+                                    "file_name": {
+                                        "value": {
+                                            "value": "@item().file_name",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "target_schema": {
+                                        "value": {
+                                            "value": "@item().target_schema",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "target_table": {
+                                        "value": {
+                                            "value": "@item().target_table",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "load_mode": {
+                                        "value": {
+                                            "value": "@item().load_mode",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "0c2de938-727a-4131-9a9b-73f0f8ed92e7",
+        "lastPublishTime": "2026-11-20T15:32:38Z"
+    }
+}
