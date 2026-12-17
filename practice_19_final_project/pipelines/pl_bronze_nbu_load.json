@@ -1,0 +1,299 @@
+{
+    "name": "pl_bronze_nbu_load",
+    "objectId": "8ff8bdfa-9c3f-4445-b17f-e282d4a653c1",
+    "properties": {
+        "activities": [
+            {
+                "name": "Lookup_Order_Date_Range",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "LakehouseTableSource",
+                        "sqlReaderQuery": "SELECT\n    CONVERT(VARCHAR(8), MIN(created_at), 112) AS start_date,\n    CONVERT(VARCHAR(8), MAX(created_at), 112) AS end_date\nFROM dbo.orders;",
+                        "partitionOption": "None"
+                    },
+                    "datasetSettings": {
+                        "annotations": [],
+                        "connectionSettings": {
+                            "name": "lh_bronze",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "c349fe01-e138-4d8d-824f-886a3c166549",
+                                    "artifactId": "36d1842c-32a7-477d-a3eb-6600d3322ba0",
+                                    "rootFolder": "Tables"
+                                },
+                                "externalReferences": {
+                                    "connection": "d560f7f7-303c-40bf-b740-5ae3cfa131cf"
+                                }
+                            }
+                        },
+                        "type": "LakehouseTable",
+                        "schema": []
+                    }
+                }
+            },
+            {
+                "name": "ForEach_Currency",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Lookup_Order_Date_Range",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@pipeline().parameters.p_currencies",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Copy_NBU_Rates",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "RestSource",
+                                    "httpRequestTimeout": "00:01:40",
+                                    "requestInterval": "00.00:00:00.010",
+                                    "requestMethod": "GET",
+                                    "paginationRules": {
+                                        "supportRFC5988": "true"
+                                    },
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "type": "RestResource",
+                                        "typeProperties": {
+                                            "relativeUrl": {
+                                                "value": "@concat(     'NBU_Exchange/exchange_site?start=',     activity('Lookup_Order_Date_Range').output.firstRow.start_date,     '&end=',     activity('Lookup_Order_Date_Range').output.firstRow.end_date,     '&valcode=',     item(),     '&json' )",
+                                                "type": "Expression"
+                                            }
+                                        },
+                                        "schema": [],
+                                        "externalReferences": {
+                                            "connection": "e66209cb-2f58-4c6f-a466-9ddc24c3f4af"
+                                        }
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "OverwriteSchema",
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_bronze",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "c349fe01-e138-4d8d-824f-886a3c166549",
+                                                    "artifactId": "36d1842c-32a7-477d-a3eb-6600d3322ba0",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "d560f7f7-303c-40bf-b740-5ae3cfa131cf"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "dbo",
+                                            "table": {
+                                                "value": "@concat('stg_nbu_', item())",
+                                                "type": "Expression"
+                                            }
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "mappings": [
+                                        {
+                                            "source": {
+                                                "name": "exchangedate",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "exchangedate",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "r030",
+                                                "type": "Int64"
+                                            },
+                                            "sink": {
+                                                "name": "r030",
+                                                "physicalType": "long"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "cc",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "cc",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "txt",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "txt",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "enname",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "enname",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "rate",
+                                                "type": "Double"
+                                            },
+                                            "sink": {
+                                                "name": "rate",
+                                                "physicalType": "double"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "units",
+                                                "type": "Int64"
+                                            },
+                                            "sink": {
+                                                "name": "units",
+                                                "physicalType": "long"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "rate_per_unit",
+                                                "type": "Double"
+                                            },
+                                            "sink": {
+                                                "name": "rate_per_unit",
+                                                "physicalType": "double"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "group",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "group",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "calcdate",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "calcdate",
+                                                "physicalType": "string"
+                                            }
+                                        },
+                                        {
+                                            "source": {
+                                                "name": "special",
+                                                "type": "String"
+                                            },
+                                            "sink": {
+                                                "name": "special",
+                                                "physicalType": "string"
+                                            }
+                                        }
+                                    ],
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    },
+                                    "columnFlattenSettings": {
+                                        "treatArrayAsString": false,
+                                        "treatStructAsString": false,
+                                        "flattenColumnDelimiter": "."
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "Notebook_NBU_Finalize",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "ForEach_Currency",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "ebd23822-eb49-42d6-8554-2b9a6f8ef941",
+                    "workspaceId": "c349fe01-e138-4d8d-824f-886a3c166549"
+                }
+            }
+        ],
+        "parameters": {
+            "p_currencies": {
+                "type": "array",
+                "defaultValue": [
+                    "usd",
+                    "pln"
+                ]
+            }
+        },
+        "lastModifiedByObjectId": "0c2de938-727a-4131-9a9b-73f0f8ed92e7",
+        "lastPublishTime": "2026-12-10T16:54:32Z"
+    }
+}

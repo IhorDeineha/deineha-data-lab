@@ -1,0 +1,155 @@
+{
+    "name": "pl_master_load",
+    "objectId": "c6c379fb-4623-499e-9f45-ed1838dcbbbf",
+    "properties": {
+        "activities": [
+            {
+                "name": "Fail_Bronze_Load",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Bronze_Load",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "message": "PostgreSQL Bronze loading failed. Check the child pipeline run details.",
+                    "errorCode": "BRONZE_LOAD_FAILED"
+                }
+            },
+            {
+                "name": "Fail_Bronze_NBU_Load",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Bronze_NBU_Load",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "message": "NBU exchange rates loading failed. Check the child pipeline run details.",
+                    "errorCode": "NBU_LOAD_FAILED"
+                }
+            },
+            {
+                "name": "Fail_Silver_Load",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Silver_Load",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "message": "Silver transformation failed. Check the child pipeline run details.",
+                    "errorCode": "SILVER_LOAD_FAILED"
+                }
+            },
+            {
+                "name": "Fail_Gold_Load",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Gold_Load",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "message": "Gold transformation failed. Check the child pipeline run details.",
+                    "errorCode": "GOLD_LOAD_FAILED"
+                }
+            },
+            {
+                "name": "Invoke_Bronze_Load",
+                "type": "ExecutePipeline",
+                "dependsOn": [],
+                "policy": {
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "be63dc40-467d-4fb4-93eb-4c9ed63cc006",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true
+                }
+            },
+            {
+                "name": "Invoke_Bronze_NBU_Load",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Bronze_Load",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "8ff8bdfa-9c3f-4445-b17f-e282d4a653c1",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true
+                }
+            },
+            {
+                "name": "Invoke_Silver_Load",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Bronze_NBU_Load",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "7eade2f5-a274-44d2-ba5f-3b0271761d41",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true
+                }
+            },
+            {
+                "name": "Invoke_Gold_Load",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "Invoke_Silver_Load",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "6734e703-3957-4bc5-9bf4-ec8f9957ba4c",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "0c2de938-727a-4131-9a9b-73f0f8ed92e7",
+        "lastPublishTime": "2026-12-17T17:41:49Z"
+    }
+}

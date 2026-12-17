@@ -1,0 +1,26 @@
+{
+    "name": "pl_gold_load",
+    "objectId": "6734e703-3957-4bc5-9bf4-ec8f9957ba4c",
+    "properties": {
+        "activities": [
+            {
+                "name": "Notebook_Gold_Transform",
+                "type": "TridentNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 2,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "31a05948-4590-41a1-b2b0-fa803876115a",
+                    "workspaceId": "c349fe01-e138-4d8d-824f-886a3c166549"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "0c2de938-727a-4131-9a9b-73f0f8ed92e7",
+        "lastPublishTime": "2026-12-16T18:43:23Z"
+    }
+}

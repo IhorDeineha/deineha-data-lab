@@ -1,0 +1,74 @@
+{
+    "name": "pl_inspect_keys",
+    "objectId": "18b12d9d-9a88-429f-9d81-d5cb3b240c61",
+    "properties": {
+        "activities": [
+            {
+                "name": "Copy data1",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "PostgreSqlSource",
+                        "query": "-- Retrieve primary keys for every table in the shop schema\nSELECT\n    c.relname AS table_name,\n    a.attname AS column_name,\n    k.ordinality AS key_position\nFROM pg_constraint con\nJOIN pg_class c\n    ON c.oid = con.conrelid\nJOIN pg_namespace n\n    ON n.oid = c.relnamespace\nCROSS JOIN LATERAL\n    unnest(con.conkey) WITH ORDINALITY AS k(attnum, ordinality)\nJOIN pg_attribute a\n    ON a.attrelid = c.oid\n    AND a.attnum = k.attnum\nWHERE con.contype = 'p'\n  AND n.nspname = 'shop'\nORDER BY c.relname, k.ordinality;",
+                        "queryTimeout": "02:00:00",
+                        "datasetSettings": {
+                            "annotations": [],
+                            "type": "PostgreSqlTable",
+                            "schema": [],
+                            "externalReferences": {
+                                "connection": "b64bc765-f4ed-424b-a43d-4c45c6c12858"
+                            }
+                        }
+                    },
+                    "sink": {
+                        "type": "LakehouseTableSink",
+                        "tableActionOption": "OverwriteSchema",
+                        "partitionOption": "None",
+                        "applyVOrder": false,
+                        "enableTimestampNtz": false,
+                        "datasetSettings": {
+                            "annotations": [],
+                            "linkedService": {
+                                "name": "lh_bronze",
+                                "properties": {
+                                    "annotations": [],
+                                    "type": "Lakehouse",
+                                    "typeProperties": {
+                                        "workspaceId": "c349fe01-e138-4d8d-824f-886a3c166549",
+                                        "artifactId": "36d1842c-32a7-477d-a3eb-6600d3322ba0",
+                                        "rootFolder": "Tables"
+                                    }
+                                }
+                            },
+                            "type": "LakehouseTable",
+                            "schema": [],
+                            "typeProperties": {
+                                "schema": "dbo",
+                                "table": "primary_key_metadata"
+                            }
+                        }
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "0c2de938-727a-4131-9a9b-73f0f8ed92e7",
+        "lastPublishTime": "2026-12-05T19:54:50Z"
+    }
+}
