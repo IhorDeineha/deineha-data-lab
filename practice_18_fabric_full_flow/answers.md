@@ -19,4 +19,4 @@
 
 # Завдання 11.3. Джерело моделі в робочому середовищі
 
-- lh_gold тепер читає air_quality_model з _prod
+- lh_gold тепер читає air_quality_model з _prod.
