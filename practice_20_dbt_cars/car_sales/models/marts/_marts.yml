@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: dim_car
+    description: >
+      Car dimension containing one row per unique brand
+      and model combination from sales and payments.
+
+  - name: dim_showroom
+    description: >
+      Showroom dimension containing one row per unique
+      showroom, enriched with region information from
+      the showrooms seed.
+
+  - name: fct_sales
+    description: >
+      Sales fact table containing one row per sales
+      transaction, linked to car and showroom dimensions
+      through surrogate keys.
+
+    columns:
+      - name: sale_id
+        description: Unique sales transaction identifier.
+
+      - name: sale_date
+        description: Date when the sale occurred.
+
+      - name: delivery_date
+        description: Car delivery date. May be null.
+
+      - name: car_key
+        description: Surrogate key referencing dim_car.
+
+      - name: showroom_key
+        description: Surrogate key referencing dim_showroom.
+
+      - name: customer_id
+        description: Customer identifier from the source system.
+
+      - name: payment_type
+        description: Payment method used for the sale.
+
+      - name: sale_price
+        description: Sales transaction price.
+
+      - name: discount
+        description: Discount amount applied to the sale.
+
+  - name: brand_monthly_revenue
+    description: >
+      Monthly sales performance containing one row per
+      brand and month in which sales occurred.
+
+    columns:
+      - name: brand
+        description: Car brand.
+
+      - name: sales_month
+        description: First calendar day of the sales month.
+
+      - name: cars_sold
+        description: Number of cars sold per brand and month.
+
+      - name: revenue
+        description: Sum of sale_price per brand and month.

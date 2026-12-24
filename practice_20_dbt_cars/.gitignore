@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+
+# PyCharm
+.idea/
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# macOS
+.DS_Store
+
+# Local credentials
+.env

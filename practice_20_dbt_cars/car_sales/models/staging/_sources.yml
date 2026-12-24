@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw CRM data for the car dealership network."
+
+    tables:
+      - name: sales
+        description: "Raw car sales transactions imported from sales.csv."
+
+      - name: payments
+        description: "Raw customer payment transactions imported from payments.csv, including ingestion timestamps."
